@@ -6,6 +6,7 @@
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square">
   <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-3a3833?style=flat-square">
   <img alt="Works in desktop and terminal" src="https://img.shields.io/badge/works%20in-desktop%20%7C%20terminal-3a3833?style=flat-square">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3a3833?style=flat-square"></a>
 </p>
 
 # context-bar
@@ -48,3 +49,7 @@ Then press `y` to add the marketplace and pick a scope.
 It sends a clipped excerpt of recent messages to Haiku through Claude Code, with no tools, no MCP and no history. Nothing is sent until you press the button, and nothing runs until you send the drafted prompt.
 
 
+
+## License
+
+[MIT](LICENSE)
