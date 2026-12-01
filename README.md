@@ -1,17 +1,36 @@
+<p align="center">
+  <img src="assets/social-preview.png" alt="context-bar: a context window usage bar for Claude Code, with token warnings at 120k and 150k and a one-click /compact prompt" width="840">
+</p>
+
+<p align="center">
+  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square">
+  <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-3a3833?style=flat-square">
+  <img alt="Works in desktop and terminal" src="https://img.shields.io/badge/works%20in-desktop%20%7C%20terminal-3a3833?style=flat-square">
+</p>
+
 # context-bar
 
-A Claude Code mod (desktop and terminal) that adds a thin context-usage bar above the prompt with warnings when the context starts to grow above a threshold and an auto compact prompt generator.  
-<img width="568" height="115" alt="image" src="https://github.com/user-attachments/assets/df6fe8eb-3e12-474c-83c8-7b23afbc4a5f" />
+**See how full your Claude Code context window is, before it fills up.**
 
+context-bar is a Claude Code plugin (a mod for the desktop app and the terminal) that adds a thin context usage bar above the prompt. It shows live token usage against your context window, warns you when the context grows past a threshold, and has a Compact button that writes a focused `/compact` prompt for you.
 
-## What it does
+<img width="568" height="115" alt="context-bar in Claude Code: progress bar with token count and Compact button above the prompt" src="https://github.com/user-attachments/assets/df6fe8eb-3e12-474c-83c8-7b23afbc4a5f" />
 
-- A chevron toggles two states, and the choice persists:
-  - Collapsed: a 4px bar only for less visual clutter.
-  - Expanded: a progress bar showing tokens / window, plus a Compact button.
-- Bar color by token count: grey below 120k, yellow from 120k, red from 150k.
-- Bar scale is `CLAUDE_CODE_AUTO_COMPACT_WINDOW` if set, otherwise the model's context window.
-- Compact button: asks Haiku to draft a one-line "Keep: ...; Drop: ..." focus, then fills the prompt with `/compact <focus>`. You review and send it. Haiku gets no tools, no MCP and no history, only a clipped excerpt of recent messages.
+## Features
+
+- **Live token counter.** The bar shows tokens used / context window size, so you always know how close you are to the context limit.
+- **Threshold warnings.** The bar changes color as the context grows:
+
+  ![below 120k: grey](https://img.shields.io/badge/below%20120k-ok-8a877d?style=flat-square)
+  ![from 120k: yellow](https://img.shields.io/badge/from%20120k-getting%20full-e3b341?style=flat-square)
+  ![from 150k: red](https://img.shields.io/badge/from%20150k-compact%20soon-e5534b?style=flat-square)
+
+- **Auto-compact aware.** The bar scale is `CLAUDE_CODE_AUTO_COMPACT_WINDOW` if set, otherwise the model's context window.
+- **One-click `/compact` prompt.** The Compact button asks Haiku to draft a one-line `Keep: ...; Drop: ...` focus, then fills the prompt with `/compact <focus>`. You review it and send it. If Haiku fails, you get a plain `/compact`.
+- **Minimal data to Haiku.** Haiku gets no tools, no MCP and no history, only a clipped excerpt of recent messages.
+- **Stays out of the way.** A chevron toggles two states, and the choice persists across sessions:
+  - Collapsed: a 4px bar only, for less visual clutter.
+  - Expanded: the progress bar with tokens / window, plus the Compact button.
 
 ## Install
 
@@ -22,6 +41,17 @@ Type at the prompt of a terminal session:
 ```
 
 Then press `y` to add the marketplace and pick a scope.
+
+## FAQ
+
+**How do I see how much context Claude Code is using?**
+Install context-bar. The bar above the prompt shows the current token count and the window size at all times.
+
+**When should I run `/compact`?**
+context-bar turns yellow at 120k tokens and red at 150k. Compacting before auto-compact kicks in lets you choose what Claude keeps and what it drops.
+
+**Does the Compact button send my conversation anywhere?**
+It sends a clipped excerpt of recent messages to Haiku through Claude Code, with no tools, no MCP and no history. Nothing is sent until you press the button, and nothing runs until you send the drafted prompt.
 
 ## Develop
 
