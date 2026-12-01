@@ -44,18 +44,7 @@ Then press `y` to add the marketplace and pick a scope.
 
 ## FAQ
 
-**How do I see how much context Claude Code is using?**
-Install context-bar. The bar above the prompt shows the current token count and the window size at all times.
-
-**When should I run `/compact`?**
-context-bar turns yellow at 120k tokens and red at 150k. Compacting before auto-compact kicks in lets you choose what Claude keeps and what it drops.
-
 **Does the Compact button send my conversation anywhere?**
 It sends a clipped excerpt of recent messages to Haiku through Claude Code, with no tools, no MCP and no history. Nothing is sent until you press the button, and nothing runs until you send the drafted prompt.
 
-## Develop
 
-```
-claude plugin validate .
-claude plugin test .
-```
