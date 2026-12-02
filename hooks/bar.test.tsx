@@ -20,6 +20,8 @@ for (const isCollapsed of [true, false]) {
 }
 
 const TEXT = 'ULTRACAVE-REMINDER'
+// a compaction keeps at least one message
+const SUMMARY = [{ role: 'user', text: 'summary', toolUses: [] }] as any
 
 // What the summarizer is told when a compaction runs, as seen beneath the plugin.
 for (const [injectEnabled, expected] of [
@@ -30,9 +32,9 @@ for (const [injectEnabled, expected] of [
     let seen: string | undefined = 'unset'
     on('session.compact', (_, e: any) => {
       seen = e.instructions
-      return { messages: [] }
+      return { messages: SUMMARY }
     })
-    await $.session.compact({ instructions: 'keep the plan' })
+    await $.session.compact({ trigger: 'manual', messages: SUMMARY, instructions: 'keep the plan' })
     if (expected) {
       expect(seen).toContain(TEXT)
       expect(seen).toContain('keep the plan')
@@ -46,9 +48,9 @@ test('injection with no other instructions is the text alone', { options: { inje
   let seen: string | undefined
   on('session.compact', (_, e: any) => {
     seen = e.instructions
-    return { messages: [] }
+    return { messages: SUMMARY }
   })
-  await $.session.compact()
+  await $.session.compact({ trigger: 'manual', messages: SUMMARY })
   expect(seen).toBe(TEXT)
 })
 
@@ -61,19 +63,21 @@ for (const [autoCompact, compacts] of [
     const models: string[] = []
     let compacted = 0
     on('session.messages' as any, () => ({
-      messages: [{ role: 'user', text: 'implement the feature', toolUses: [] }],
+      value: [{ role: 'user', text: 'implement the feature', toolUses: [] }],
     }) as any)
     on('model.complete', (_, e: any) => {
       models.push(e.model)
-      return { isAnswered: true, text: 'Keep: the feature; tests. Drop: old logs.' } as any
+      return { value: { isAnswered: true, text: 'Keep: the feature; tests. Drop: old logs.' } } as any
     })
     on('session.compact', (_, e: any) => {
       compacted++
       expect(e.instructions).toContain('Keep: the feature')
-      return { messages: [] }
+      return { messages: SUMMARY }
     })
+    on('classic.SubagentStop', () => ({}))
+    on('turn.complete', () => ({ text: '' }))
     await ($ as any).classic.SubagentStop({ agent_id: 'a1', agent_type: 'code-reviewer', stop_hook_active: false })
-    await ($ as any).turn.complete({ reason: 'answer', text: 'done' })
+    await ($ as any).turn.complete({ reason: 'answer', answer: 'done', turnId: 't1' })
     expect(compacted).toBe(compacts ? 1 : 0)
     if (compacts) expect(models).toEqual(['claude-haiku-5-5'])
   })

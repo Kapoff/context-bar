@@ -129,8 +129,6 @@ export const register: Register = (on, options) => {
     typeof options.autoCompactModel === 'string' && options.autoCompactModel
       ? options.autoCompactModel
       : 'claude-haiku-5-5'
-  const barOn = async ($: EngineInterface) => options.barEverywhere !== false || (await read($, sessionBar))
-  const autoOn = async ($: EngineInterface) => options.autoCompact === true || (await read($, sessionAuto))
 
   // 1. injection: every compaction (button, /compact, auto, plugin) carries the configured text
   on('session.compact', async ($, e, next) => {
@@ -155,7 +153,7 @@ export const register: Register = (on, options) => {
     const r = await next(e)
     if (await read($, pendingDone)) {
       await update($, pendingDone, () => false)
-      if (e.reason === 'answer' && (await autoOn($))) await autoCompact($, autoModel)
+      if (e.reason === 'answer' && (options.autoCompact === true || (await read($, sessionAuto)))) await autoCompact($, autoModel)
     }
     return r
   })
@@ -195,7 +193,7 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const f = await read($, fill)
-    if (e.props.hasSurvey || f === null || !(await barOn($))) return next(e)
+    if (e.props.hasSurvey || f === null || !(options.barEverywhere !== false || (await read($, sessionBar)))) return next(e)
     const isBusy = await read($, busy)
     const isCollapsed = await read($, collapsed)
     const ui = $.ui.resolve(e)
