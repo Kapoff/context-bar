@@ -4,13 +4,13 @@ const BAND = { plugin: 'context-bar', component: 'AbovePrompt', props: { hasSurv
 
 for (const isCollapsed of [true, false]) {
   test(`band draws on every surface, collapsed=${isCollapsed}`, async ($, on) => {
-    on('state.get', (_, e: any) => {
+    on('state.get', ((_: unknown, e: any) => {
       const key = e.key ?? e.ref?.key
       if (key === 'fill') return { value: { value: { tokens: 150_000, window: 220_000 } } }
       if (key === 'collapsed') return { value: { value: isCollapsed } }
       if (key === 'sessionBar' || key === 'sessionAuto') return { value: { value: 'unset' } }
       return { value: { value: false } }
-    })
+    }) as any)
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await $.ui.mount({ ...BAND, surface } as any)
       const chevron = await ui.find({ type: 'Button', key: 'chevron' } as any)
