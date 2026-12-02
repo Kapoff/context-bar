@@ -27,25 +27,25 @@
     "autoCompactModel": {
       "type": "string",
       "title": "Auto-compaction model",
-      "description": "Model that drafts the compaction focus for the auto-compaction.",
+      "description": "Model that drafts the compaction focus. Empty = claude-haiku-5-5.",
       "default": "claude-haiku-5-5"
     },
     "warnYellow": {
       "type": "number",
       "title": "Yellow level (tokens)",
-      "description": "Context tokens at which the bar turns from gray to yellow.",
+      "description": "Context tokens at which the bar turns yellow. Empty = 120000.",
       "default": 120000
     },
     "warnRed": {
       "type": "number",
       "title": "Red level (tokens)",
-      "description": "Context tokens at which the bar turns red.",
+      "description": "Context tokens at which the bar turns red. Empty = 150000.",
       "default": 150000
     },
     "warnDefcon": {
       "type": "number",
       "title": "DEFCON level (tokens)",
-      "description": "Context tokens at which the bar shows its last warning.",
+      "description": "Context tokens at which the bar shows its last warning. Empty = 200000.",
       "default": 200000
     },
     "barEverywhere": {
