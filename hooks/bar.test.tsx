@@ -8,6 +8,7 @@ for (const isCollapsed of [true, false]) {
       const key = e.key ?? e.ref?.key
       if (key === 'fill') return { value: { value: { tokens: 150_000, window: 220_000 } } }
       if (key === 'collapsed') return { value: { value: isCollapsed } }
+      if (key === 'sessionBar' || key === 'sessionAuto') return { value: { value: 'unset' } }
       return { value: { value: false } }
     })
     for (const surface of ['terminal', 'desktop'] as const) {
@@ -82,3 +83,22 @@ for (const [autoCompact, compacts] of [
     if (compacts) expect(models).toEqual(['claude-haiku-5-5'])
   })
 }
+
+// Per-session switches follow the global setting until used, then win over it; the reply says what is in effect.
+for (const [autoCompact, first, second] of [
+  [true, 'off', 'on'],
+  [false, 'on', 'off'],
+] as const) {
+  test(`/context-bar-auto toggles from the global setting ${autoCompact}`, { options: { autoCompact } }, async ($, on) => {
+    on('command.run', () => ({ text: '' }))
+    const run = async () => (await ($ as any).command.run({ command: 'context-bar-auto', args: '' })).text as string
+    expect(await run()).toContain(first)
+    expect(await run()).toContain(second)
+  })
+}
+
+test('/context-bar hides the bar when the global setting shows it', { options: { barEverywhere: true } }, async ($, on) => {
+  on('command.run', () => ({ text: '' }))
+  const r = await ($ as any).command.run({ command: 'context-bar', args: '' })
+  expect(r.text).toContain('hidden')
+})

@@ -6,8 +6,8 @@ declare module 'claude-code' {
       fill: Fill | null
       busy: boolean
       collapsed: boolean
-      sessionBar: boolean
-      sessionAuto: boolean
+      sessionBar: 'unset' | 'on' | 'off'
+      sessionAuto: 'unset' | 'on' | 'off'
       pendingDone: boolean
     }
   }

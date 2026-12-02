@@ -14,8 +14,9 @@ const fill = atom({ plugin: 'context-bar', key: 'fill' } as const, null)
 const busy = atom({ plugin: 'context-bar', key: 'busy' } as const, false)
 const collapsed = atom({ plugin: 'context-bar', key: 'collapsed' } as const, false)
 
-const sessionBar = atom({ plugin: 'context-bar', key: 'sessionBar' } as const, false)
-const sessionAuto = atom({ plugin: 'context-bar', key: 'sessionAuto' } as const, false)
+// per-session override of the global setting: 'unset' follows it, 'on' / 'off' win
+const sessionBar = atom({ plugin: 'context-bar', key: 'sessionBar' } as const, 'unset')
+const sessionAuto = atom({ plugin: 'context-bar', key: 'sessionAuto' } as const, 'unset')
 const pendingDone = atom({ plugin: 'context-bar', key: 'pendingDone' } as const, false)
 
 // Warning levels, injection and auto-compaction come from the plugin's userConfig (settings section).
@@ -151,22 +152,26 @@ export const register: Register = (on, options) => {
   })
   on('turn.complete', async ($, e, next) => {
     const r = await next(e)
-    if (await read($, pendingDone)) {
+    // an interrupted turn keeps the flag: the review is still unanswered
+    if (e.reason === 'answer' && (await read($, pendingDone))) {
       await update($, pendingDone, () => false)
-      if (e.reason === 'answer' && (options.autoCompact === true || (await read($, sessionAuto)))) await autoCompact($, autoModel)
+      const sa = await read($, sessionAuto)
+      if (sa === 'unset' ? options.autoCompact === true : sa === 'on') await autoCompact($, autoModel)
     }
     return r
   })
 
   // 4/2. per-session switches
   on('command.run', { command: 'context-bar' }, async $ => {
-    const v = !(await read($, sessionBar))
-    await update($, sessionBar, () => v)
+    const s = await read($, sessionBar)
+    const v = s === 'unset' ? options.barEverywhere === false : s === 'off'
+    await update($, sessionBar, () => (v ? 'on' : 'off'))
     return { text: `Context bar ${v ? 'shown' : 'hidden'} for this session.` }
   })
   on('command.run', { command: 'context-bar-auto' }, async $ => {
-    const v = !(await read($, sessionAuto))
-    await update($, sessionAuto, () => v)
+    const s = await read($, sessionAuto)
+    const v = s === 'unset' ? options.autoCompact !== true : s === 'off'
+    await update($, sessionAuto, () => (v ? 'on' : 'off'))
     return { text: `Auto-compaction after review/tests ${v ? 'on' : 'off'} for this session.` }
   })
 
@@ -193,7 +198,9 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const f = await read($, fill)
-    if (e.props.hasSurvey || f === null || !(options.barEverywhere !== false || (await read($, sessionBar)))) return next(e)
+    const sb = await read($, sessionBar)
+    const barOn = sb === 'unset' ? options.barEverywhere !== false : sb === 'on'
+    if (e.props.hasSurvey || f === null || !barOn) return next(e)
     const isBusy = await read($, busy)
     const isCollapsed = await read($, collapsed)
     const ui = $.ui.resolve(e)
