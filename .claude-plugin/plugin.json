@@ -1,6 +1,8 @@
 {
   "name": "context-bar",
   "version": "0.2.0",
+  "author": { "name": "Kapoff" },
+  "license": "MIT",
   "description": "Context fill bar above the prompt with configurable warning levels, a Compact button that drafts /compact <focus> with Haiku, compact-prompt injections and optional auto-compaction after finished reviews or passing tests",
   "types": "./types/index.d.ts",
   "userConfig": {
