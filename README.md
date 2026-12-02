@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square">
-  <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-3a3833?style=flat-square">
+  <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-3a3833?style=flat-square">
   <img alt="Works in desktop and terminal" src="https://img.shields.io/badge/works%20in-desktop%20%7C%20terminal-3a3833?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3a3833?style=flat-square"></a>
 </p>
@@ -42,6 +42,33 @@ Type at the prompt of a terminal session:
 ```
 
 Then press `y` to add the marketplace and pick a scope.
+
+## Settings
+
+Open Settings > Plugins > Context bar in the desktop app. Empty text and number fields use the default.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Inject text into compaction | on | Appends the text below to every compaction: the Compact button, `/compact`, auto-compaction and other plugins. |
+| Injected text | an ultracave reminder | The text appended to the compact prompt. |
+| Auto-compact after review or passing tests | off | After a finished review or a passing test run, compacts once the turn ends, with the same focus drafting as the Compact button. |
+| Auto-compaction model | `claude-haiku-5-5` | Model that drafts the focus for auto-compaction. |
+| Yellow / Red / DEFCON level | 120000 / 150000 / 200000 | Token counts at which the bar changes level. |
+| Show the bar in every chat | on | Off: the bar shows only in sessions where you ran `/context-bar`. |
+
+Two commands override a setting for the current session only:
+
+- `/context-bar` shows or hides the bar.
+- `/context-bar-auto` turns auto-compaction on or off.
+
+## Install from a folder
+
+```
+claude plugin marketplace add <path-to-this-folder>
+claude plugin install context-bar@context-bar
+```
+
+Run `/reload-plugins` after editing the folder.
 
 ## FAQ
 

@@ -1,5 +1,6 @@
 {
   "name": "context-bar",
+  "description": "Context fill bar with configurable warning levels, compact-prompt injection and auto-compaction",
   "owner": { "name": "Kapoff" },
-  "plugins": [{ "name": "context-bar", "source": "./" }]
+  "plugins": [{ "name": "context-bar", "source": "./", "author": { "name": "Kapoff" } }]
 }
