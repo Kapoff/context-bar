@@ -27,7 +27,8 @@ const optsOf = (o: Readonly<Record<string, unknown>>): Opts => ({
   red: num(o.warnRed, 150_000),
   defcon: num(o.warnDefcon, 200_000),
 })
-const TEST_CMD = /\b(npm|pnpm|yarn|bun)\s+(run\s+)?test\b|\bvitest\b|\bjest\b|\bpytest\b|\bcargo\s+test\b|\bgo\s+test\b|\bplugin\s+test\b/
+// a test runner at the start of the command or of a chained part: not `echo pytest` or `grep jest`
+const TEST_CMD = /(^|&&|;)\s*(npx\s+|python3?\s+-m\s+)?((npm|pnpm|yarn|bun)\s+(run\s+)?test|vitest|jest|pytest|cargo\s+test|go\s+test|claude\s+plugin\s+test)\b/
 const MAX_CHARS = 40_000 // ~10k tokens: the recent tail only; older work is what compaction may drop
 const MAX_MSGS = 40
 
@@ -64,15 +65,15 @@ async function toggle($: EngineInterface) {
 // Returns the focus text, '' when the model failed, or null when there is nothing to summarize.
 async function draftFocus($: EngineInterface, model: string): Promise<{ focus: string } | { failed: string } | null> {
   const msgs = (await $.session.messages()).slice(-MAX_MSGS)
-    const lines: string[] = []
-    for (const m of msgs) {
-      const tools = [...new Set(m.toolUses.map(t => t.tool))].join(', ')
-      const body = clip(m.text ?? '', m.role === 'user' ? 1500 : 600)
-      if (!body && !tools) continue
-      lines.push(`${m.role === 'user' ? 'USER' : 'ASSISTANT'}: ${body}${tools ? ` [tools: ${tools}]` : ''}`)
-    }
-    let text = lines.join('\n')
-    if (text.length > MAX_CHARS) text = text.slice(-MAX_CHARS)
+  const lines: string[] = []
+  for (const m of msgs) {
+    const tools = [...new Set(m.toolUses.map(t => t.tool))].join(', ')
+    const body = clip(m.text ?? '', m.role === 'user' ? 1500 : 600)
+    if (!body && !tools) continue
+    lines.push(`${m.role === 'user' ? 'USER' : 'ASSISTANT'}: ${body}${tools ? ` [tools: ${tools}]` : ''}`)
+  }
+  let text = lines.join('\n')
+  if (text.length > MAX_CHARS) text = text.slice(-MAX_CHARS)
   if (!text) return null
   const r = await $.model.complete({
     model,
@@ -117,7 +118,8 @@ async function autoCompact($: EngineInterface, model: string) {
     await $.session.compact(instructions ? { instructions } : undefined)
     $.ui.toast('Context bar: auto-compacted')
   } catch {
-    // a turn started meanwhile: leave the conversation as it is
+    // a turn started meanwhile, or the compaction failed: leave the conversation as it is
+    $.ui.toast('Context bar: auto-compact failed')
   } finally {
     await update($, busy, () => false)
   }

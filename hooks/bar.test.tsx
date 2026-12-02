@@ -102,3 +102,27 @@ test('/context-bar hides the bar when the global setting shows it', { options: {
   const r = await ($ as any).command.run({ command: 'context-bar', args: '' })
   expect(r.text).toContain('hidden')
 })
+
+// Test-run trigger: only a passing runner at the start of the command counts.
+for (const [command, isError, compacts] of [
+  ['npm test', false, true],
+  ['cd app && pytest -q', false, true],
+  ['npm test', true, false],
+  ['echo pytest', false, false],
+  ['grep jest package.json', false, false],
+] as const) {
+  test(`test run trigger: ${command} error=${isError}`, { options: { autoCompact: true, injectEnabled: false } }, async ($, on) => {
+    let compacted = 0
+    on('session.messages' as any, () => ({ value: [{ role: 'user', text: 'run the tests', toolUses: [] }] }) as any)
+    on('model.complete', () => ({ value: { isAnswered: true, text: 'Keep: tests. Drop: logs.' } }) as any)
+    on('session.compact', () => {
+      compacted++
+      return { messages: SUMMARY }
+    })
+    on('tool.call', () => (isError ? { result: { stdout: '', stderr: 'fail' }, text: 'fail', isError: true } : { result: { stdout: 'ok', stderr: '' }, text: 'ok' }) as any)
+    on('turn.complete', () => ({ text: '' }))
+    await ($ as any).tool.call({ tool: 'Bash', command })
+    await ($ as any).turn.complete({ reason: 'answer', answer: 'done', turnId: 't1' })
+    expect(compacted).toBe(compacts ? 1 : 0)
+  })
+}
