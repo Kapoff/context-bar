@@ -18,3 +18,63 @@ for (const isCollapsed of [true, false]) {
     }
   })
 }
+
+const TEXT = 'ULTRACAVE-REMINDER'
+
+// What the summarizer is told when a compaction runs, as seen beneath the plugin.
+for (const [injectEnabled, expected] of [
+  [true, true],
+  [false, false],
+] as const) {
+  test(`compact prompt injection, switch=${injectEnabled}`, { options: { injectEnabled, injectText: TEXT } }, async ($, on) => {
+    let seen: string | undefined = 'unset'
+    on('session.compact', (_, e: any) => {
+      seen = e.instructions
+      return { messages: [] }
+    })
+    await $.session.compact({ instructions: 'keep the plan' })
+    if (expected) {
+      expect(seen).toContain(TEXT)
+      expect(seen).toContain('keep the plan')
+    } else {
+      expect(seen).toBe('keep the plan')
+    }
+  })
+}
+
+test('injection with no other instructions is the text alone', { options: { injectEnabled: true, injectText: TEXT } }, async ($, on) => {
+  let seen: string | undefined
+  on('session.compact', (_, e: any) => {
+    seen = e.instructions
+    return { messages: [] }
+  })
+  await $.session.compact()
+  expect(seen).toBe(TEXT)
+})
+
+// Auto-compaction hook: a finished review marks the work done; the turn's end compacts with Haiku's focus.
+for (const [autoCompact, compacts] of [
+  [true, true],
+  [false, false],
+] as const) {
+  test(`review triggers compaction via Haiku, opt-in=${autoCompact}`, { options: { autoCompact, injectEnabled: false } }, async ($, on) => {
+    const models: string[] = []
+    let compacted = 0
+    on('session.messages' as any, () => ({
+      messages: [{ role: 'user', text: 'implement the feature', toolUses: [] }],
+    }) as any)
+    on('model.complete', (_, e: any) => {
+      models.push(e.model)
+      return { isAnswered: true, text: 'Keep: the feature; tests. Drop: old logs.' } as any
+    })
+    on('session.compact', (_, e: any) => {
+      compacted++
+      expect(e.instructions).toContain('Keep: the feature')
+      return { messages: [] }
+    })
+    await ($ as any).classic.SubagentStop({ agent_id: 'a1', agent_type: 'code-reviewer', stop_hook_active: false })
+    await ($ as any).turn.complete({ reason: 'answer', text: 'done' })
+    expect(compacted).toBe(compacts ? 1 : 0)
+    if (compacts) expect(models).toEqual(['claude-haiku-5-5'])
+  })
+}

@@ -1,1 +1,56 @@
-{ "name": "context-bar", "version": "0.1.0", "license": "MIT", "author": { "name": "Kapoff", "url": "https://github.com/Kapoff" }, "description": "Context fill bar above the prompt (120k/150k/200k levels) and a Compact button that drafts /compact <focus> with Haiku", "types": "./types/index.d.ts" }
+{
+  "name": "context-bar",
+  "version": "0.2.0",
+  "description": "Context fill bar above the prompt with configurable warning levels, a Compact button that drafts /compact <focus> with Haiku, compact-prompt injections and optional auto-compaction after finished reviews or passing tests",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "injectEnabled": {
+      "type": "boolean",
+      "title": "Inject text into compaction",
+      "description": "Add the text below to every compaction (manual, auto and plugin) so it is re-stated after each one.",
+      "default": true
+    },
+    "injectText": {
+      "type": "string",
+      "title": "Injected text",
+      "description": "Text appended to the compact prompt: the ultracave reminder and anything else that must survive each compaction.",
+      "default": "Ultracave reminder: keep the ultracave rules, the approved work brief and the done criteria in the summary."
+    },
+    "autoCompact": {
+      "type": "boolean",
+      "title": "Auto-compact after review or passing tests",
+      "description": "After a finished review or a passing test run, compact automatically with the model below. Off by default; /context-bar-auto toggles it for one session.",
+      "default": false
+    },
+    "autoCompactModel": {
+      "type": "string",
+      "title": "Auto-compaction model",
+      "description": "Model that drafts the compaction focus for the auto-compaction.",
+      "default": "claude-haiku-5-5"
+    },
+    "warnYellow": {
+      "type": "number",
+      "title": "Yellow level (tokens)",
+      "description": "Context tokens at which the bar turns from gray to yellow.",
+      "default": 120000
+    },
+    "warnRed": {
+      "type": "number",
+      "title": "Red level (tokens)",
+      "description": "Context tokens at which the bar turns red.",
+      "default": 150000
+    },
+    "warnDefcon": {
+      "type": "number",
+      "title": "DEFCON level (tokens)",
+      "description": "Context tokens at which the bar shows its last warning.",
+      "default": 200000
+    },
+    "barEverywhere": {
+      "type": "boolean",
+      "title": "Show the bar in every chat",
+      "description": "On: the bar is in every chat. Off: only in sessions where /context-bar was run.",
+      "default": true
+    }
+  }
+}
