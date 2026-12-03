@@ -224,10 +224,10 @@ export const register: Register = (on, options) => {
           {chevron}
           <Box flexGrow={1} flexDirection="row" height={1}>
             <Box width={`${pct}%`} height={1} overflow="hidden">
-              <Text color={lv === 0 ? '#9a9a9a' : color}>{'█'.repeat(300)}</Text>
+              <Text color={color}>{'█'.repeat(300)}</Text>
             </Box>
             <Box flexGrow={1} height={1} overflow="hidden">
-              <Text color="#3c3c3c">{'░'.repeat(300)}</Text>
+              <Text color="#3c3c3c">{'█'.repeat(300)}</Text>
             </Box>
           </Box>
         </Box>
