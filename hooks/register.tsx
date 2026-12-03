@@ -217,31 +217,17 @@ export const register: Register = (on, options) => {
     )
 
     if (isCollapsed) {
-      // no text. Terminal: one row of Boxes; desktop: button + 4px track
-      if (!('Svg' in ui)) {
-        return (
-          <Box flexDirection="row" gap="sm" alignItems="center">
-            {chevron}
-            <Box flexGrow={1} flexDirection="row" height={1}>
-              {/* real glyphs: an empty Box with only a background paints nothing in the terminal */}
-              <Box width={`${pct}%`} height={1} overflow="hidden">
-                <Text color={lv === 0 ? 'claude' : color} wrap="clip">{'█'.repeat(300)}</Text>
-              </Box>
-              <Box flexGrow={1} height={1} overflow="hidden">
-                <Text color="subtle" wrap="clip">{'░'.repeat(300)}</Text>
-              </Box>
-            </Box>
-          </Box>
-        )
-      }
-      // invisible one-row frame (~20px) centers a 4px track (20% of it); plain Boxes stretch to full width. The band card is the app's
-      const hex = ['#9a9a9a', '#e5a50a', '#f07178', '#f07178'][lv] ?? '#9a9a9a'
+      // glyphs on every surface: an empty Box with only a background (or a % height) paints nothing in the terminal or the app.
+      // height 1 + overflow hidden cuts the long glyph row to the Box width
       return (
         <Box flexDirection="row" gap="sm" alignItems="center">
           {chevron}
-          <Box flexGrow={1} height={1} flexDirection="column" justifyContent="center">
-            <Box width="100%" height="20%" flexDirection="row" backgroundColor="#3c3c3c">
-              <Box width={`${pct}%`} height="100%" backgroundColor={hex} />
+          <Box flexGrow={1} flexDirection="row" height={1}>
+            <Box width={`${pct}%`} height={1} overflow="hidden">
+              <Text color={lv === 0 ? 'claude' : color}>{'█'.repeat(300)}</Text>
+            </Box>
+            <Box flexGrow={1} height={1} overflow="hidden">
+              <Text color="subtle">{'░'.repeat(300)}</Text>
             </Box>
           </Box>
         </Box>
