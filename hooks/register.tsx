@@ -206,7 +206,7 @@ export const register: Register = (on, options) => {
     const isBusy = await read($, busy)
     const isCollapsed = await read($, collapsed)
     const ui = $.ui.resolve(e)
-    const { Box, Button, Progress } = ui
+    const { Box, Button, Progress, Text } = ui
     const lv = level(f.tokens, o)
     const color = colorOf(f.tokens, o)
     const pct = Math.max(0, Math.min(100, Math.round((f.tokens / f.window) * 100)))
@@ -223,8 +223,13 @@ export const register: Register = (on, options) => {
           <Box flexDirection="row" gap="sm" alignItems="center">
             {chevron}
             <Box flexGrow={1} flexDirection="row" height={1}>
-              <Box width={`${pct}%`} height={1} backgroundColor={lv === 0 ? 'claude' : color} />
-              <Box flexGrow={1} height={1} backgroundColor="subtle" />
+              {/* real glyphs: an empty Box with only a background paints nothing in the terminal */}
+              <Box width={`${pct}%`} height={1} overflow="hidden">
+                <Text color={lv === 0 ? 'claude' : color} wrap="clip">{'█'.repeat(300)}</Text>
+              </Box>
+              <Box flexGrow={1} height={1} overflow="hidden">
+                <Text color="subtle" wrap="clip">{'░'.repeat(300)}</Text>
+              </Box>
             </Box>
           </Box>
         )
